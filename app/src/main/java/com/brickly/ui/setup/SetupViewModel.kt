@@ -2,7 +2,10 @@ package com.brickly.ui.setup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.brickly.data.local.dao.CycleDao
+import com.brickly.data.local.entity.CycleEntity
 import com.brickly.data.repository.UserPreferencesRepository
+import com.brickly.notification.ReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -32,12 +35,15 @@ data class SetupUiState(
     val permissionRequestTrigger: Int = 0,
     val advanceToModelSelection: Boolean = false,
     val selectedModelSlug: String? = null,
-    val advanceToPreview: Boolean = false
+    val advanceToPreview: Boolean = false,
+    val cycleLaunched: Boolean = false
 )
 
 @HiltViewModel
 class SetupViewModel @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository
+    private val preferencesRepository: UserPreferencesRepository,
+    private val cycleDao: CycleDao,
+    private val reminderScheduler: ReminderScheduler
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SetupUiState())
@@ -158,6 +164,35 @@ class SetupViewModel @Inject constructor(
     }
 
     fun onModelChosen(slug: String) {
-        _state.update { it.copy(selectedModelSlug = slug) }
+        _state.update {
+            it.copy(
+                selectedModelSlug = slug,
+                currentStep = SetupStep.CYCLE_CONFIRMATION
+            )
+        }
+    }
+
+    fun launchCycle() {
+        val s = _state.value
+        val slug = s.selectedModelSlug ?: return
+        viewModelScope.launch {
+            val cycle = CycleEntity(
+                habitName = s.habitName.trim(),
+                modelSlug = slug,
+                startedAt = System.currentTimeMillis(),
+                dayCount = 0
+            )
+            cycleDao.insertCycle(cycle)
+
+            if (!s.notificationDenied) {
+                reminderScheduler.schedule(s.reminderHour, s.reminderMinute)
+            }
+
+            _state.update { it.copy(cycleLaunched = true) }
+        }
+    }
+
+    fun onCycleLaunched() {
+        _state.update { it.copy(cycleLaunched = false) }
     }
 }

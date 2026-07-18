@@ -64,7 +64,11 @@ fun SetupScreen(
             onNavigateToPreview = onNavigateToPreview,
             onNavigateToCycleConfirmation = onNavigateToCycleConfirmation
         )
-        SetupStep.CYCLE_CONFIRMATION -> Text("Cycle confirmation — Story 1.5")
+        SetupStep.CYCLE_CONFIRMATION -> CycleConfirmationStep(
+            state = state,
+            viewModel = viewModel,
+            onNavigateToDayView = onNavigateToCycleConfirmation
+        )
     }
 }
 
@@ -229,11 +233,19 @@ private fun ModelSelectionStep(
 ) {
     val modelSelectionVm: ModelSelectionViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 
-    LaunchedEffect(viewModel.state.value.advanceToPreview) {
-        if (viewModel.state.value.advanceToPreview) {
-            val slug = viewModel.state.value.selectedModelSlug ?: return@LaunchedEffect
+    LaunchedEffect(Unit) {
+        val s = viewModel.state.value
+        if (s.advanceToPreview && s.selectedModelSlug != null) {
+            val slug = s.selectedModelSlug!!
             viewModel.onAdvancedToPreview()
             onNavigateToPreview(slug)
+        }
+    }
+    val modelSelected = viewModel.state.value.selectedModelSlug
+    val currentStep = viewModel.state.value.currentStep
+    LaunchedEffect(modelSelected, currentStep) {
+        if (modelSelected != null && !viewModel.state.value.advanceToPreview && currentStep == SetupStep.MODEL_SELECTION) {
+            viewModel.onModelChosen(modelSelected)
         }
     }
 
@@ -243,4 +255,77 @@ private fun ModelSelectionStep(
             viewModel.onModelSelected(model.slug)
         }
     )
+}
+
+@Composable
+private fun CycleConfirmationStep(
+    state: SetupUiState,
+    viewModel: SetupViewModel,
+    onNavigateToDayView: () -> Unit
+) {
+    LaunchedEffect(state.cycleLaunched) {
+        if (state.cycleLaunched) {
+            viewModel.onCycleLaunched()
+            onNavigateToDayView()
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "Ready to start?",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = state.habitName,
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "Day 1 of 30",
+            style = MaterialTheme.typography.bodyLarge
+        )
+
+        if (state.selectedModelSlug != null) {
+            Text(
+                text = "Model: ${state.selectedModelSlug}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
+        if (!state.notificationDenied) {
+            val formatted = java.time.LocalTime.of(
+                state.reminderHour.coerceIn(0, 23),
+                state.reminderMinute.coerceIn(0, 59)
+            ).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+            Text(
+                text = "Daily reminder at $formatted",
+                style = MaterialTheme.typography.bodySmall
+            )
+        } else {
+            Text(
+                text = stringResource(R.string.reminders_off),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
+        Spacer(modifier = Modifier.height(48.dp))
+
+        Button(
+            onClick = { viewModel.launchCycle() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = "Start 30 Days")
+        }
+    }
 }

@@ -41,4 +41,12 @@
     <string name="model_brick_count">%d bricks</string>
     <string name="model_list_empty_message">No models available. Please restart the app.</string>
     <string name="model_choose_this">Choose this model</string>
+    <string name="day_view_title">Day</string>
+    <string name="cycle_lost_title">Cycle Lost</string>
+    <string name="cycle_lost_message">You missed a day. Your cycle has ended.</string>
+    <string name="celebration_title">Congratulations!</string>
+    <string name="celebration_message">You completed 30 days!</string>
+    <string name="start_30_days">Start 30 Days</string>
+    <string name="ready_to_start">Ready to start?</string>
+    <string name="day_1_of_30">Day 1 of 30</string>
 </resources>

@@ -41,4 +41,12 @@
     <string name="model_brick_count">%d 块积木</string>
     <string name="model_list_empty_message">暂无可用模型。请重启应用。</string>
     <string name="model_choose_this">选择这个模型</string>
+    <string name="day_view_title">第</string>
+    <string name="cycle_lost_title">周期已结束</string>
+    <string name="cycle_lost_message">你错过了一天。这个周期已经结束。</string>
+    <string name="celebration_title">恭喜！</string>
+    <string name="celebration_message">你完成了 30 天！</string>
+    <string name="start_30_days">开始 30 天</string>
+    <string name="ready_to_start">准备好了吗？</string>
+    <string name="day_1_of_30">第 1 天，共 30 天</string>
 </resources>

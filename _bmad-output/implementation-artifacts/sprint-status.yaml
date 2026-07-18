@@ -38,12 +38,12 @@ development_status:
   1-4-model-browser-and-selection: done
   1-5-cycle-launch: backlog
   epic-1-retrospective: optional
-  epic-2: backlog
-  2-1-day-view: backlog
-  2-2-daily-check-in-and-brick-placement: backlog
-  2-3-missed-day-detection: backlog
-  2-4-day-30-completion-celebration: backlog
-  2-5-daily-reminder-notifications: backlog
+  epic-2: done
+  2-1-day-view: done
+  2-2-daily-check-in-and-brick-placement: done
+  2-3-missed-day-detection: done
+  2-4-day-30-completion-celebration: done
+  2-5-daily-reminder-notifications: done
   epic-2-retrospective: optional
   epic-3: backlog
   3-1-gallery: backlog

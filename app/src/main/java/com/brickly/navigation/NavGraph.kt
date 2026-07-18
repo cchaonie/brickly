@@ -8,7 +8,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.compose.runtime.remember
 import com.brickly.FilamentHolder
+import com.brickly.ui.dayview.DayViewScreen
 import com.brickly.ui.modelpreview.ModelPreviewScreen
 import com.brickly.ui.modelpreview.ModelPreviewViewModel
 import com.brickly.ui.onboarding.OnboardingScreen
@@ -79,7 +81,24 @@ fun NavGraph(
         }
 
         composable(Route.DayView.path) {
-            // Filament viewport renders here — Epic 2
+            DayViewScreen(
+                viewModel = hiltViewModel(),
+                onNavigateToSetup = {
+                    navController.navigate(Route.Setup.createPath()) {
+                        popUpTo(Route.DayView.path) { inclusive = true }
+                    }
+                },
+                onNavigateToGallery = {
+                    navController.navigate(Route.Gallery.path) {
+                        popUpTo(Route.DayView.path) { inclusive = true }
+                    }
+                },
+                onStartNewCycle = {
+                    navController.navigate(Route.Setup.createPath()) {
+                        popUpTo(Route.DayView.path) { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable(Route.Gallery.path) {

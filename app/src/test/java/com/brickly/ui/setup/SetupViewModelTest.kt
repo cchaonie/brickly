@@ -1,7 +1,9 @@
 package com.brickly.ui.setup
 
 import app.cash.turbine.test
+import com.brickly.data.local.dao.CycleDao
 import com.brickly.data.repository.UserPreferencesRepository
+import com.brickly.notification.ReminderScheduler
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -22,6 +24,8 @@ import org.junit.jupiter.api.Test
 class SetupViewModelTest {
 
     private val mockPrefsRepo = mockk<UserPreferencesRepository>(relaxed = true)
+    private val mockCycleDao = mockk<CycleDao>(relaxed = true)
+    private val mockReminderScheduler = mockk<ReminderScheduler>(relaxed = true)
     private val testDispatcher = StandardTestDispatcher()
 
     private lateinit var viewModel: SetupViewModel
@@ -35,7 +39,7 @@ class SetupViewModelTest {
         coEvery { mockPrefsRepo.setReminderTime(any(), any()) } returns Unit
         coEvery { mockPrefsRepo.setNotificationPermissionDenied(any()) } returns Unit
 
-        viewModel = SetupViewModel(mockPrefsRepo)
+        viewModel = SetupViewModel(mockPrefsRepo, mockCycleDao, mockReminderScheduler)
         advanceUntilIdle()
     }
 
@@ -155,7 +159,7 @@ class SetupViewModelTest {
         every { prefsRepo.reminderMinute } returns MutableStateFlow(0)
         coEvery { prefsRepo.setNotificationPermissionDenied(any()) } returns Unit
 
-        val vm = SetupViewModel(prefsRepo)
+        val vm = SetupViewModel(prefsRepo, mockCycleDao, mockReminderScheduler)
         advanceUntilIdle()
 
         vm.onHabitNameChanged("Exercise")
