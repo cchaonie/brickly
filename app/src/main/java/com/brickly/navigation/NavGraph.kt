@@ -1,6 +1,12 @@
 package com.brickly.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -8,12 +14,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.compose.runtime.remember
 import com.brickly.FilamentHolder
+import com.brickly.data.local.dao.CycleDao
+import com.brickly.data.repository.ModelRegistry
 import com.brickly.ui.dayview.DayViewScreen
+import com.brickly.ui.gallery.GalleryDetailScreen
+import com.brickly.ui.gallery.GalleryScreen
+import com.brickly.ui.gallery.GalleryViewModel
+import com.brickly.ui.modelbrowser.ModelBrowserScreen
+import com.brickly.ui.modelbrowser.ModelBrowserViewModel
 import com.brickly.ui.modelpreview.ModelPreviewScreen
 import com.brickly.ui.modelpreview.ModelPreviewViewModel
 import com.brickly.ui.onboarding.OnboardingScreen
+import com.brickly.ui.preferences.PreferencesScreen
+import com.brickly.ui.preferences.PreferencesViewModel
 import com.brickly.ui.setup.SetupScreen
 
 @Composable
@@ -102,7 +116,17 @@ fun NavGraph(
         }
 
         composable(Route.Gallery.path) {
-            // Placeholder — Epic 3
+            GalleryScreen(
+                viewModel = hiltViewModel(),
+                onCycleTapped = { cycleId ->
+                    navController.navigate("gallery/$cycleId")
+                },
+                onNavigateToSetup = {
+                    navController.navigate(Route.Setup.createPath()) {
+                        popUpTo(Route.Gallery.path) { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable(
@@ -110,12 +134,25 @@ fun NavGraph(
             arguments = listOf(
                 navArgument("cycleId") { type = NavType.LongType }
             )
-        ) {
-            // Placeholder — Epic 3
+        ) { entry ->
+            val cycleId = entry.arguments?.getLong("cycleId") ?: return@composable
+            val galleryVm = hiltViewModel<GalleryViewModel>()
+            val allCycles by galleryVm.observeAllCycles().collectAsState(initial = emptyList())
+            val found = allCycles.find { it.id == cycleId }
+            if (found != null) {
+                val context = LocalContext.current
+                val modelRegistry = remember { ModelRegistry(context) }
+                GalleryDetailScreen(
+                    cycle = found,
+                    modelRegistry = modelRegistry
+                )
+            }
         }
 
         composable(Route.Preferences.path) {
-            // Placeholder — Epic 3
+            PreferencesScreen(
+                viewModel = hiltViewModel()
+            )
         }
     }
 }
