@@ -11,13 +11,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerState
 import androidx.compose.runtime.Composable
@@ -32,18 +33,50 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.brickly.FilamentHolder
 import com.brickly.R
+import com.brickly.ui.modelselection.ModelSelectionScreen
+import com.brickly.ui.modelselection.ModelSelectionViewModel
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetupScreen(
     viewModel: SetupViewModel,
-    onNavigateToModelSelection: () -> Unit
+    filamentHolder: FilamentHolder? = null,
+    onNavigateToPreview: (String) -> Unit = {},
+    onNavigateToCycleConfirmation: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
     var showTimePicker by remember { mutableStateOf(false) }
 
+    when (state.currentStep) {
+        SetupStep.HABIT_CREATION -> HabitCreationStep(
+            state = state,
+            viewModel = viewModel,
+            showTimePicker = showTimePicker,
+            onShowTimePicker = { showTimePicker = true },
+            onDismissTimePicker = { showTimePicker = false }
+        )
+        SetupStep.MODEL_SELECTION -> ModelSelectionStep(
+            viewModel = viewModel,
+            onNavigateToPreview = onNavigateToPreview,
+            onNavigateToCycleConfirmation = onNavigateToCycleConfirmation
+        )
+        SetupStep.CYCLE_CONFIRMATION -> Text("Cycle confirmation — Story 1.5")
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HabitCreationStep(
+    state: SetupUiState,
+    viewModel: SetupViewModel,
+    showTimePicker: Boolean,
+    onShowTimePicker: () -> Unit,
+    onDismissTimePicker: () -> Unit
+) {
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -63,7 +96,6 @@ fun SetupScreen(
     LaunchedEffect(state.advanceToModelSelection) {
         if (state.advanceToModelSelection) {
             viewModel.onAdvancedToModelSelection()
-            onNavigateToModelSelection()
         }
     }
 
@@ -94,19 +126,19 @@ fun SetupScreen(
             )
         }
         AlertDialog(
-            onDismissRequest = { showTimePicker = false },
+            onDismissRequest = onDismissTimePicker,
             title = { Text(stringResource(R.string.setup_reminder_time_label)) },
             text = { TimePicker(state = timePickerState) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.onTimeSelected(timePickerState.hour, timePickerState.minute)
-                    showTimePicker = false
+                    onDismissTimePicker()
                 }) {
                     Text(stringResource(R.string.confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) {
+                TextButton(onClick = onDismissTimePicker) {
                     Text(stringResource(R.string.cancel))
                 }
             }
@@ -137,7 +169,7 @@ fun SetupScreen(
                 }
             },
             singleLine = true,
-            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+            keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences
             ),
             modifier = Modifier.fillMaxWidth()
@@ -163,7 +195,7 @@ fun SetupScreen(
                     .format(formatter)
             }
 
-            TextButton(onClick = { showTimePicker = true }) {
+            TextButton(onClick = onShowTimePicker) {
                 Text(
                     text = timeFormatted,
                     style = MaterialTheme.typography.headlineSmall
@@ -187,4 +219,28 @@ fun SetupScreen(
             Text(text = stringResource(R.string.setup_next))
         }
     }
+}
+
+@Composable
+private fun ModelSelectionStep(
+    viewModel: SetupViewModel,
+    onNavigateToPreview: (String) -> Unit,
+    onNavigateToCycleConfirmation: () -> Unit
+) {
+    val modelSelectionVm: ModelSelectionViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+
+    LaunchedEffect(viewModel.state.value.advanceToPreview) {
+        if (viewModel.state.value.advanceToPreview) {
+            val slug = viewModel.state.value.selectedModelSlug ?: return@LaunchedEffect
+            viewModel.onAdvancedToPreview()
+            onNavigateToPreview(slug)
+        }
+    }
+
+    ModelSelectionScreen(
+        viewModel = modelSelectionVm,
+        onModelSelected = { model ->
+            viewModel.onModelSelected(model.slug)
+        }
+    )
 }

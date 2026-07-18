@@ -30,7 +30,9 @@ data class SetupUiState(
     val isSecondPermissionAttempt: Boolean = false,
     val isProcessing: Boolean = false,
     val permissionRequestTrigger: Int = 0,
-    val advanceToModelSelection: Boolean = false
+    val advanceToModelSelection: Boolean = false,
+    val selectedModelSlug: String? = null,
+    val advanceToPreview: Boolean = false
 )
 
 @HiltViewModel
@@ -134,6 +136,28 @@ class SetupViewModel @Inject constructor(
     }
 
     fun onAdvancedToModelSelection() {
-        _state.update { it.copy(advanceToModelSelection = false) }
+        _state.update {
+            it.copy(
+                advanceToModelSelection = false,
+                currentStep = SetupStep.MODEL_SELECTION
+            )
+        }
+    }
+
+    fun onModelSelected(slug: String) {
+        _state.update {
+            it.copy(
+                selectedModelSlug = slug,
+                advanceToPreview = true
+            )
+        }
+    }
+
+    fun onAdvancedToPreview() {
+        _state.update { it.copy(advanceToPreview = false) }
+    }
+
+    fun onModelChosen(slug: String) {
+        _state.update { it.copy(selectedModelSlug = slug) }
     }
 }

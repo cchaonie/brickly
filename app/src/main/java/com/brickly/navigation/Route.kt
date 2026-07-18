@@ -14,4 +14,7 @@ sealed class Route(val path: String) {
         }
     }
     object Preferences : Route("preferences")
+    object ModelPreview : Route("preview/{modelSlug}") {
+        fun createPath(modelSlug: String) = "preview/$modelSlug"
+    }
 }

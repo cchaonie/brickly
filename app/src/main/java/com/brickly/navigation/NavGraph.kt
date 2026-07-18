@@ -1,7 +1,6 @@
 package com.brickly.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -10,6 +9,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.brickly.FilamentHolder
+import com.brickly.ui.modelpreview.ModelPreviewScreen
+import com.brickly.ui.modelpreview.ModelPreviewViewModel
 import com.brickly.ui.onboarding.OnboardingScreen
 import com.brickly.ui.setup.SetupScreen
 
@@ -45,12 +46,36 @@ fun NavGraph(
         ) {
             SetupScreen(
                 viewModel = hiltViewModel(),
-                onNavigateToModelSelection = {
+                filamentHolder = filamentHolder,
+                onNavigateToPreview = { modelSlug ->
+                    navController.navigate(Route.ModelPreview.createPath(modelSlug))
+                },
+                onNavigateToCycleConfirmation = {
                     navController.navigate(Route.DayView.path) {
                         popUpTo(Route.Setup.path) { inclusive = true }
                     }
                 }
             )
+        }
+
+        composable(
+            route = Route.ModelPreview.path,
+            arguments = listOf(
+                navArgument("modelSlug") {
+                    type = NavType.StringType
+                }
+            )
+        ) {
+            val vm: ModelPreviewViewModel = hiltViewModel()
+            val model = vm.model
+            if (model != null) {
+                ModelPreviewScreen(
+                    model = model,
+                    onChooseModel = {
+                        navController.popBackStack()
+                    }
+                )
+            }
         }
 
         composable(Route.DayView.path) {

@@ -36,4 +36,9 @@
     <string name="setup_reminders_off_badge">Reminders off. You won\'t receive daily notifications.</string>
     <string name="notification_permission_title">Notifications needed</string>
     <string name="notification_permission_message">Brickly needs permission to send you daily reminders to help you stay on track.</string>
+    <string name="model_select_title">Choose Your Model</string>
+    <string name="model_preview_title">Model Preview</string>
+    <string name="model_brick_count">%d bricks</string>
+    <string name="model_list_empty_message">No models available. Please restart the app.</string>
+    <string name="model_choose_this">Choose this model</string>
 </resources>
