@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brickly — Day View</title>
+<style>
+/*
+  DESIGN.md references:
+  - Colors: surface-base (#F8F7F4), surface-viewport (#EDECEF), ink-primary (#1C1B1E),
+    ink-secondary (#6B6A6E), accent (#E85D38), success (#3B9E6D)
+  - Typography: Headline Small, Title Medium, Body Large, Label Large
+  - Components: Complete Today button, Day count badge, Model thumbnail card
+  - Layout: viewport top ~60%, action bar below
+
+  EXPERIENCE.md references:
+  - Flow 2 (Daily check-in), Flow 1 step 6 (first open)
+  - State Patterns: Cold open (active cycle), Day completed
+  - Component Patterns: Complete Today button
+  - Interaction Primitives: Viewport orbit/zoom
+*/
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #F8F7F4;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Phone frame */
+.phone {
+  width: 390px;
+  height: 844px;
+  background: #F8F7F4;
+  border-radius: 44px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.12);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Status bar */
+.status-bar {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  color: #1C1B1E;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.status-bar .time { font-weight: 700; }
+.status-bar .icons { opacity: 0.7; }
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 8px;
+  flex-shrink: 0;
+}
+
+.toolbar h1 {
+  font-size: 16px;
+  font-weight: 500;
+  color: #6B6A6E;
+}
+
+.toolbar .icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1C1B1E;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Day header */
+.day-header {
+  text-align: center;
+  padding: 8px 16px 4px;
+  flex-shrink: 0;
+}
+
+.day-header .day-count {
+  font-size: 16px;
+  font-weight: 500;
+  color: #6B6A6E;
+}
+
+.day-header .habit-name {
+  font-size: 24px;
+  font-weight: 500;
+  color: #1C1B1E;
+  margin-top: 2px;
+}
+
+/* Viewport */
+.viewport {
+  flex: 1;
+  background: #EDECEF;
+  margin: 8px 16px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.viewport .model-placeholder {
+  width: 200px;
+  height: 200px;
+  background: linear-gradient(135deg, #D4D2D6 25%, #C8C6CA 50%, #D4D2D6 75%);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  opacity: 0.8;
+}
+
+.viewport .progress-indicator {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #6B6A6E;
+  font-size: 12px;
+  background: rgba(248, 247, 244, 0.9);
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+/* Action bar */
+.action-bar {
+  padding: 12px 16px 24px;
+  flex-shrink: 0;
+}
+
+.complete-btn {
+  width: 100%;
+  height: 56px;
+  background: #E85D38;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.complete-btn:hover { background: #CC4A2A; }
+.complete-btn:active { background: #B53E24; }
+
+.complete-btn.done {
+  background: #3B9E6D;
+  cursor: default;
+}
+
+.complete-btn .check {
+  display: none;
+  font-size: 20px;
+}
+
+.complete-btn.done .check { display: inline; }
+
+/* Reminder badge */
+.reminder-info {
+  text-align: center;
+  color: #6B6A6E;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* Home indicator */
+.home-indicator {
+  width: 134px;
+  height: 5px;
+  background: #1C1B1E;
+  opacity: 0.2;
+  border-radius: 3px;
+  margin: 8px auto 6px;
+  flex-shrink: 0;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <span class="icons">📶 📶 🔋</span>
+  </div>
+
+  <div class="toolbar">
+    <div></div>
+    <h1>Brickly</h1>
+    <button class="icon-btn" aria-label="Gallery">📋</button>
+  </div>
+
+  <div class="day-header">
+    <div class="day-count">Day 14 of 30</div>
+    <div class="habit-name">Read 30 minutes</div>
+  </div>
+
+  <div class="viewport">
+    <div class="model-placeholder"></div>
+    <div class="progress-indicator">13 / 30 bricks</div>
+  </div>
+
+  <div class="action-bar">
+    <button class="complete-btn">
+      Complete Today
+    </button>
+    <div class="reminder-info">Reminder set for 14:00</div>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brickly — Loss Modal</title>
+<style>
+/*
+  DESIGN.md references:
+  - Colors: surface-raised (#FFFFFF), fail (#C43E3E), ink-primary, ink-secondary
+  - Components: Loss modal
+  - Shapes: rounded/md (12px) for dialog
+  - Elevation: subtle shadow for dialogs
+
+  EXPERIENCE.md references:
+  - Flow 3 (Miss a day)
+  - State Patterns: Cold open (missed)
+  - Component Patterns: Loss modal
+  - Voice and Tone: loss modal text
+  - Accessibility Floor: TalkBack content description
+*/
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #F8F7F4;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.phone {
+  width: 390px;
+  height: 844px;
+  background: #F8F7F4;
+  border-radius: 44px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.12);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Scrim overlay */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 27, 30, 0.5);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+/* Modal dialog */
+.modal {
+  background: #FFFFFF;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 326px;
+  padding: 32px 24px 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  text-align: center;
+}
+
+.modal .icon {
+  font-size: 40px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.modal h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1C1B1E;
+  margin-bottom: 8px;
+}
+
+.modal p {
+  font-size: 16px;
+  color: #6B6A6E;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+
+.modal .btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal .btn-primary {
+  width: 100%;
+  height: 48px;
+  background: #C43E3E;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.modal .btn-primary:hover { background: #A83232; }
+
+.modal .btn-secondary {
+  width: 100%;
+  height: 48px;
+  background: transparent;
+  color: #1C1B1E;
+  border: 1px solid #E4E3E6;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.modal .btn-secondary:hover { background: #F8F7F4; }
+
+/* Grayed model visible through scrim (behind modal, for reference) */
+.grayed-viewport {
+  flex: 1;
+  background: #D8D7DA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grayed-model {
+  width: 200px;
+  height: 200px;
+  background: linear-gradient(135deg, #C4C3C6 25%, #B8B7BA 50%, #C4C3C6 75%);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+/* Grayed day view behind modal */
+.day-header {
+  text-align: center;
+  padding: 16px;
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.day-header .day-count {
+  font-size: 16px;
+  font-weight: 500;
+  color: #6B6A6E;
+}
+
+.day-header .habit-name {
+  font-size: 24px;
+  font-weight: 500;
+  color: #1C1B1E;
+  margin-top: 2px;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- Grayed background -->
+  <div class="day-header">
+    <div class="day-count">Day 14 of 30</div>
+    <div class="habit-name">Read 30 minutes</div>
+  </div>
+  <div class="grayed-viewport">
+    <div class="grayed-model"></div>
+  </div>
+
+  <!-- Scrim + Modal -->
+  <div class="scrim">
+    <div class="modal" role="alertdialog" aria-label="Cycle lost">
+      <div class="icon">⏳</div>
+      <h2>You missed Day 15</h2>
+      <p>This model is lost. Failed models remain in your gallery as a record of what you built.</p>
+      <div class="btn-group">
+        <button class="btn-primary">I understand</button>
+        <button class="btn-secondary">Start New Cycle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

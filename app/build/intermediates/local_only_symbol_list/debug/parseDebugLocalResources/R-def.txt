@@ -1,0 +1,35 @@
+R_DEF: Internal format may change without notice
+local
+color ic_launcher_background
+color ic_launcher_foreground
+mipmap ic_launcher
+string app_name
+string available
+string cancel
+string complete
+string complete_today
+string confirm
+string current
+string day_prefix
+string delete_all_data
+string delete_confirmation
+string failed
+string gallery
+string habit_input_hint
+string i_understand
+string model_browser
+string model_choose
+string model_list_empty
+string no_cycles
+string notification_rationale_message
+string notification_rationale_title
+string of
+string onboarding_description
+string onboarding_start
+string onboarding_title
+string preferences
+string reminders_off
+string start_cycle_prompt
+string start_new_cycle
+string view_in_gallery
+style Theme.Brickly
