@@ -29,4 +29,11 @@
     <string name="complete">Complete</string>
     <string name="failed">Failed</string>
     <string name="i_understand">I understand</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_habit_name_too_long">Habit name must be 99 characters or fewer</string>
+    <string name="setup_habit_name_required">Please enter a habit name</string>
+    <string name="setup_reminder_time_label">Reminder time</string>
+    <string name="setup_reminders_off_badge">Reminders off. You won\'t receive daily notifications.</string>
+    <string name="notification_permission_title">Notifications needed</string>
+    <string name="notification_permission_message">Brickly needs permission to send you daily reminders to help you stay on track.</string>
 </resources>

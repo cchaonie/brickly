@@ -1,0 +1,190 @@
+package com.brickly.ui.setup
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import com.brickly.R
+import java.time.format.DateTimeFormatter
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SetupScreen(
+    viewModel: SetupViewModel,
+    onNavigateToModelSelection: () -> Unit
+) {
+    val state by viewModel.state.collectAsState()
+    var showTimePicker by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        viewModel.onPermissionResult(granted)
+    }
+
+    LaunchedEffect(state.permissionRequestTrigger) {
+        if (state.permissionRequestTrigger > 0) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                viewModel.onPermissionResult(true)
+            }
+        }
+    }
+
+    LaunchedEffect(state.advanceToModelSelection) {
+        if (state.advanceToModelSelection) {
+            viewModel.onAdvancedToModelSelection()
+            onNavigateToModelSelection()
+        }
+    }
+
+    if (state.showRationaleDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.onRationaleDismissed() },
+            title = { Text(stringResource(R.string.notification_rationale_title)) },
+            text = { Text(stringResource(R.string.notification_rationale_message)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.onRationaleConfirmed() }) {
+                    Text(stringResource(R.string.confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.onRationaleDismissed() }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
+    if (showTimePicker) {
+        val timePickerState = remember(state.reminderHour, state.reminderMinute) {
+            TimePickerState(
+                initialHour = state.reminderHour,
+                initialMinute = state.reminderMinute,
+                is24Hour = true
+            )
+        }
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            title = { Text(stringResource(R.string.setup_reminder_time_label)) },
+            text = { TimePicker(state = timePickerState) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.onTimeSelected(timePickerState.hour, timePickerState.minute)
+                    showTimePicker = false
+                }) {
+                    Text(stringResource(R.string.confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        OutlinedTextField(
+            value = state.habitName,
+            onValueChange = { viewModel.onHabitNameChanged(it) },
+            label = { Text(stringResource(R.string.habit_input_hint)) },
+            isError = state.habitNameError != null,
+            supportingText = state.habitNameError?.let { error ->
+                {
+                    Text(
+                        when (error) {
+                            "habit_name_required" -> stringResource(R.string.setup_habit_name_required)
+                            "habit_name_too_long" -> stringResource(R.string.setup_habit_name_too_long)
+                            else -> error
+                        }
+                    )
+                }
+            },
+            singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        if (!state.notificationDenied) {
+            Text(
+                text = stringResource(R.string.setup_reminder_time_label),
+                style = MaterialTheme.typography.labelLarge
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            val formatter = remember {
+                DateTimeFormatter.ofPattern("HH:mm")
+            }
+            val safeHour = state.reminderHour.coerceIn(0, 23)
+            val safeMinute = state.reminderMinute.coerceIn(0, 59)
+            val timeFormatted = remember(safeHour, safeMinute) {
+                java.time.LocalTime.of(safeHour, safeMinute)
+                    .format(formatter)
+            }
+
+            TextButton(onClick = { showTimePicker = true }) {
+                Text(
+                    text = timeFormatted,
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            }
+        } else {
+            Text(
+                text = stringResource(R.string.setup_reminders_off_badge),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Spacer(modifier = Modifier.height(48.dp))
+
+        Button(
+            onClick = { viewModel.onNextClicked() },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = state.habitName.isNotBlank()
+        ) {
+            Text(text = stringResource(R.string.setup_next))
+        }
+    }
+}

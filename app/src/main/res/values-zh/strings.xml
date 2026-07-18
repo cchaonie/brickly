@@ -29,4 +29,11 @@
     <string name="complete">已完成</string>
     <string name="failed">已失败</string>
     <string name="i_understand">我知道了</string>
+    <string name="setup_next">下一步</string>
+    <string name="setup_habit_name_too_long">习惯名称不能超过 99 个字符</string>
+    <string name="setup_habit_name_required">请输入习惯名称</string>
+    <string name="setup_reminder_time_label">提醒时间</string>
+    <string name="setup_reminders_off_badge">提醒已关闭。您将不会收到每日通知。</string>
+    <string name="notification_permission_title">需要通知权限</string>
+    <string name="notification_permission_message">Brickly 需要通知权限才能每日提醒您坚持习惯。</string>
 </resources>

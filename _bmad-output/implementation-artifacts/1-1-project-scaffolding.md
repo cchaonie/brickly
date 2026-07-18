@@ -1,6 +1,6 @@
 # Story 1.1: Project Scaffolding
 
-Status: review
+Status: done
 
 ## Story
 
@@ -89,7 +89,24 @@ app/src/main/java/com/brickly/
 - Compose UI tests with Compose Test where applicable
 - Standard JUnit 4 + Room test helpers for DAO tests
 
-### References
+### Review Findings
+
+- [x] [Review][Decision] `observeActiveCycle` lacks DB uniqueness constraint — resolved: app-level guard in ViewModel (Story 1.5)
+
+- [x] [Review][Patch] FilamentHolder lifecycle leak + double-destroy risk — fixed: private vals + isDestroyed guard [FilamentHolder.kt]
+- [x] [Review][Patch] FilamentHolder not wired into Activity — fixed: wired via MainActivity + NavGraph [MainActivity.kt]
+- [x] [Review][Patch] `CycleEntity.status` as raw `String` — fixed: replaced with `CycleStatus` enum [CycleEntity.kt]
+- [x] [Review][Patch] Room `exportSchema = false` + no `fallbackToDestructiveMigration()` — fixed: enabled schema export + `@TypeConverters` [BricklyDatabase.kt]
+- [x] [Review][Patch] `deleteAllCycles()` and `deleteAllCompletedDates()` not `@Transaction` — fixed: removed unused `@Transaction`, sequential deletes in Preference VM
+- [x] [Review][Patch] `Route.GalleryDetail` path vs `NavGraph` route string inconsistent — fixed: added `ROUTE_PATTERN` constant [Route.kt]
+- [x] [Review][Patch] `targetSdk = 34` vs `compileSdk = 35` — fixed: set `targetSdk = 35` [build.gradle.kts]
+- [x] [Review][Patch] `FilamentHolder` exposes `engine`, `scene`, `view` as public vals — fixed: made private with getters [FilamentHolder.kt]
+- [x] [Review][Patch] `assets/models/` directory not created — fixed: created directory [project root]
+
+- [x] [Review][Defer] No test dependencies (JUnit, Room testing) — deferred, will be added in later stories
+- [x] [Review][Defer] `POST_NOTIFICATIONS` declared but runtime handling in Story 1.3
+- [x] [Review][Defer] `GalleryDetail(0L)` impossible ID — deferred, handled in Epic 3
+- [x] [Review][Defer] Entity field validation (`dayCount`, `habitName`) — deferred to ViewModel layer
 
 - [Source: ARCHITECTURE-SPINE.md#Stack] Stack versions pinned
 - [Source: ARCHITECTURE-SPINE.md#Source-Tree] Full directory structure

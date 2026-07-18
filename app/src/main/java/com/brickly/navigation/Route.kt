@@ -8,6 +8,10 @@ sealed class Route(val path: String) {
     }
     object DayView : Route("day")
     object Gallery : Route("gallery")
-    data class GalleryDetail(val cycleId: Long) : Route("gallery/$cycleId")
+    data class GalleryDetail(val cycleId: Long) : Route("gallery/$cycleId") {
+        companion object {
+            const val ROUTE_PATTERN = "gallery/{cycleId}"
+        }
+    }
     object Preferences : Route("preferences")
 }
