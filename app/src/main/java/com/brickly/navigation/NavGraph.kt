@@ -45,11 +45,6 @@ fun NavGraph(
                         popUpTo(Route.Onboarding.path) { inclusive = true }
                     }
                 },
-                onNavigateToDayView = {
-                    navController.navigate(Route.DayView.path) {
-                        popUpTo(Route.Onboarding.path) { inclusive = true }
-                    }
-                }
             )
         }
 
