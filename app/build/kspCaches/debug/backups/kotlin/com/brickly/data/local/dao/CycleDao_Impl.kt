@@ -253,6 +253,28 @@ public class CycleDao_Impl(
     }
   }
 
+  public override fun observeCompletedCount(cycleId: Long): Flow<Int> {
+    val _sql: String = "SELECT COUNT(*) FROM completed_dates WHERE cycleId = ?"
+    return createFlow(__db, false, arrayOf("completed_dates")) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        var _argIndex: Int = 1
+        _stmt.bindLong(_argIndex, cycleId)
+        val _result: Int
+        if (_stmt.step()) {
+          val _tmp: Int
+          _tmp = _stmt.getLong(0).toInt()
+          _result = _tmp
+        } else {
+          _result = 0
+        }
+        _result
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
   public override suspend fun updateCycleStatus(cycleId: Long, status: String) {
     val _sql: String = "UPDATE cycles SET status = ? WHERE id = ?"
     return performSuspending(__db, false, true) { _connection ->

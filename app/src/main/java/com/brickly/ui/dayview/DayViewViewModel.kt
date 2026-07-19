@@ -23,6 +23,7 @@ data class DayViewState(
     val completedCount: Int = 0,
     val showCelebration: Boolean = false,
     val showLossModal: Boolean = false,
+    val showNewCycleConfirmation: Boolean = false,
     val isLoading: Boolean = true
 )
 
@@ -102,6 +103,18 @@ class DayViewViewModel @Inject constructor(
         }
     }
 
+    fun onRequestNewCycle() {
+        _state.value = _state.value.copy(showNewCycleConfirmation = true)
+    }
+
+    fun onConfirmNewCycle() {
+        _state.value = _state.value.copy(showNewCycleConfirmation = false)
+    }
+
+    fun onDismissNewCycleConfirmation() {
+        _state.value = _state.value.copy(showNewCycleConfirmation = false)
+    }
+
     fun onDismissCelebration() {
         _state.value = _state.value.copy(showCelebration = false)
     }
@@ -111,6 +124,6 @@ class DayViewViewModel @Inject constructor(
     }
 
     fun onStartNewCycle() {
-        _state.value = _state.value.copy(showLossModal = false, showCelebration = false)
+        _state.value = _state.value.copy(showLossModal = false, showCelebration = false, showNewCycleConfirmation = false)
     }
 }

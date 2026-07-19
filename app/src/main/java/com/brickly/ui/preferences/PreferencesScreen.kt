@@ -65,20 +65,46 @@ fun PreferencesScreen(
     }
 
     if (showDeleteDialog) {
+        var confirmText by remember { mutableStateOf("") }
+        val habitName = activeCycle?.habitName ?: ""
+        val matches = confirmText == habitName
+
         AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text(stringResource(R.string.delete_all_data)) },
-            text = { Text(stringResource(R.string.delete_confirmation)) },
+            onDismissRequest = {
+                showDeleteDialog = false
+                confirmText = ""
+            },
+            title = { Text("Delete all data?") },
+            text = {
+                Column {
+                    Text("This will permanently delete all your cycles and reset the app. Type your habit name below to confirm.")
+                    Spacer(modifier = Modifier.height(16.dp))
+                    OutlinedTextField(
+                        value = confirmText,
+                        onValueChange = { confirmText = it },
+                        label = { Text(if (habitName.isNotEmpty()) "Type: $habitName" else stringResource(R.string.habit_input_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteAllData()
-                    showDeleteDialog = false
-                }) {
-                    Text(stringResource(R.string.confirm))
+                TextButton(
+                    onClick = {
+                        viewModel.deleteAllData()
+                        showDeleteDialog = false
+                        confirmText = ""
+                    },
+                    enabled = matches
+                ) {
+                    Text(stringResource(R.string.confirm), color = if (matches) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                    confirmText = ""
+                }) {
                     Text(stringResource(R.string.cancel))
                 }
             }

@@ -88,6 +88,7 @@ class SetupViewModel @Inject constructor(
             _state.update { it.copy(habitNameError = "habit_name_required") }
             return
         }
+        _state.update { it.copy(habitName = trimmed, habitNameError = null) }
         if (s.notificationDenied) {
             advanceWithHabit(withoutReminder = true)
         } else {

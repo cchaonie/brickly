@@ -25,10 +25,10 @@ import com.brickly.render.ProgressiveModelView
 @Composable
 fun GalleryDetailScreen(
     cycle: CycleEntity,
+    completedCount: Int,
     modelRegistry: ModelRegistry
 ) {
     val model = remember(cycle.modelSlug) { modelRegistry.getModel(cycle.modelSlug) }
-    val completedCount = cycle.dayCount
 
     Column(
         modifier = Modifier
@@ -44,7 +44,7 @@ fun GalleryDetailScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "${cycle.dayCount}/30 days",
+            text = "$completedCount/30 days",
             style = MaterialTheme.typography.bodyLarge
         )
 

@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.brickly.R
-import com.brickly.data.local.entity.CycleEntity
 
 @Composable
 fun GalleryScreen(
@@ -33,9 +33,9 @@ fun GalleryScreen(
     onCycleTapped: (Long) -> Unit,
     onNavigateToSetup: () -> Unit
 ) {
-    val cycles by viewModel.observeAllCycles().collectAsState(initial = emptyList())
+    val cyclesWithCount by viewModel.observeCyclesWithCounts().collectAsState(initial = emptyList())
 
-    if (cycles.isEmpty()) {
+    if (cyclesWithCount.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -55,13 +55,13 @@ fun GalleryScreen(
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(cycles, key = { it.id }) { cycle ->
+            items(cyclesWithCount, key = { it.cycle.id }) { cwc ->
                 CycleCard(
-                    cycle = cycle,
-                    onClick = { onCycleTapped(cycle.id) }
+                    cycleWithCount = cwc,
+                    onClick = { onCycleTapped(cwc.cycle.id) }
                 )
             }
         }
@@ -69,7 +69,8 @@ fun GalleryScreen(
 }
 
 @Composable
-private fun CycleCard(cycle: CycleEntity, onClick: () -> Unit) {
+private fun CycleCard(cycleWithCount: CycleWithCount, onClick: () -> Unit) {
+    val cycle = cycleWithCount.cycle
     Card(
         modifier = Modifier
             .fillMaxSize()
@@ -93,7 +94,7 @@ private fun CycleCard(cycle: CycleEntity, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    text = "${cycle.dayCount}/30 days",
+                    text = "${cycleWithCount.completedCount}/30 days",
                     style = MaterialTheme.typography.bodySmall
                 )
             }

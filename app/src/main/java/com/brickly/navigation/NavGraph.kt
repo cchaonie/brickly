@@ -1,11 +1,9 @@
 package com.brickly.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -15,7 +13,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.brickly.FilamentHolder
-import com.brickly.data.local.dao.CycleDao
 import com.brickly.data.repository.ModelRegistry
 import com.brickly.ui.dayview.DayViewScreen
 import com.brickly.ui.gallery.GalleryDetailScreen
@@ -106,10 +103,23 @@ fun NavGraph(
                 onNavigateToPreferences = {
                     navController.navigate(Route.Preferences.path)
                 },
+                onNavigateToModelBrowser = {
+                    navController.navigate(Route.ModelBrowser.path)
+                },
                 onStartNewCycle = {
                     navController.navigate(Route.Setup.createPath()) {
                         popUpTo(Route.DayView.path) { inclusive = true }
                     }
+                }
+            )
+        }
+
+        composable(Route.ModelBrowser.path) {
+            val vm: ModelBrowserViewModel = hiltViewModel()
+            ModelBrowserScreen(
+                viewModel = vm,
+                onModelTapped = { model ->
+                    navController.navigate(Route.ModelPreview.createPath(model.slug))
                 }
             )
         }
@@ -136,13 +146,14 @@ fun NavGraph(
         ) { entry ->
             val cycleId = entry.arguments?.getLong("cycleId") ?: return@composable
             val galleryVm = hiltViewModel<GalleryViewModel>()
-            val allCycles by galleryVm.observeAllCycles().collectAsState(initial = emptyList())
-            val found = allCycles.find { it.id == cycleId }
+            val cyclesWithCount by galleryVm.observeCyclesWithCounts().collectAsState(initial = emptyList())
+            val found = cyclesWithCount.find { it.cycle.id == cycleId }
             if (found != null) {
                 val context = LocalContext.current
                 val modelRegistry = remember { ModelRegistry(context) }
                 GalleryDetailScreen(
-                    cycle = found,
+                    cycle = found.cycle,
+                    completedCount = found.completedCount,
                     modelRegistry = modelRegistry
                 )
             }

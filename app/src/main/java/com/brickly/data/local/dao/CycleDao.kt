@@ -37,6 +37,9 @@ interface CycleDao {
     @Query("SELECT * FROM completed_dates WHERE cycleId = :cycleId ORDER BY completedAt ASC")
     fun observeCompletedDates(cycleId: Long): Flow<List<CompletedDateEntity>>
 
+    @Query("SELECT COUNT(*) FROM completed_dates WHERE cycleId = :cycleId")
+    fun observeCompletedCount(cycleId: Long): Flow<Int>
+
     @Query("DELETE FROM cycles")
     suspend fun deleteAllCycles()
 

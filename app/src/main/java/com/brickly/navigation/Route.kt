@@ -12,6 +12,7 @@ sealed class Route(val path: String) {
             const val ROUTE_PATTERN = "gallery/{cycleId}"
         }
     }
+    object ModelBrowser : Route("model-browser")
     object Preferences : Route("preferences")
     object ModelPreview : Route("preview/{modelSlug}") {
         fun createPath(modelSlug: String) = "preview/$modelSlug"
