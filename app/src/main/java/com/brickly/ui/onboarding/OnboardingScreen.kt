@@ -24,13 +24,15 @@ import com.brickly.R
 @Composable
 fun OnboardingScreen(
     viewModel: OnboardingViewModel,
-    onNavigateToSetup: () -> Unit
+    onNavigateToSetup: () -> Unit,
+    onNavigateToDayView: () -> Unit = {}
 ) {
     val onboardingCompleted by viewModel.onboardingCompleted.collectAsState()
+    val hasActiveCycle by viewModel.hasActiveCycle.collectAsState()
 
-    LaunchedEffect(onboardingCompleted) {
+    LaunchedEffect(onboardingCompleted, hasActiveCycle) {
         if (onboardingCompleted) {
-            onNavigateToSetup()
+            if (hasActiveCycle) onNavigateToDayView() else onNavigateToSetup()
         }
     }
 

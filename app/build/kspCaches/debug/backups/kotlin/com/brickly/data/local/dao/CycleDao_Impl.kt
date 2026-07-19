@@ -6,8 +6,10 @@ import androidx.room.coroutines.createFlow
 import androidx.room.util.getColumnIndexOrThrow
 import androidx.room.util.performSuspending
 import androidx.sqlite.SQLiteStatement
+import com.brickly.`data`.local.Converters
 import com.brickly.`data`.local.entity.CompletedDateEntity
 import com.brickly.`data`.local.entity.CycleEntity
+import com.brickly.`data`.local.entity.CycleStatus
 import javax.`annotation`.processing.Generated
 import kotlin.Int
 import kotlin.Long
@@ -28,6 +30,8 @@ public class CycleDao_Impl(
 
   private val __insertAdapterOfCycleEntity: EntityInsertAdapter<CycleEntity>
 
+  private val __converters: Converters = Converters()
+
   private val __insertAdapterOfCompletedDateEntity: EntityInsertAdapter<CompletedDateEntity>
   init {
     this.__db = __db
@@ -41,7 +45,8 @@ public class CycleDao_Impl(
         statement.bindText(3, entity.modelSlug)
         statement.bindLong(4, entity.startedAt)
         statement.bindLong(5, entity.dayCount.toLong())
-        statement.bindText(6, entity.status)
+        val _tmp: String = __converters.fromCycleStatus(entity.status)
+        statement.bindText(6, _tmp)
       }
     }
     this.__insertAdapterOfCompletedDateEntity = object : EntityInsertAdapter<CompletedDateEntity>()
@@ -69,12 +74,13 @@ public class CycleDao_Impl(
     _result
   }
 
-  public override fun observeActiveCycle(): Flow<CycleEntity?> {
-    val _sql: String =
-        "SELECT * FROM cycles WHERE status = 'active' ORDER BY startedAt DESC LIMIT 1"
+  public override fun observeActiveCycle(status: String): Flow<CycleEntity?> {
+    val _sql: String = "SELECT * FROM cycles WHERE status = ? ORDER BY startedAt DESC LIMIT 1"
     return createFlow(__db, false, arrayOf("cycles")) { _connection ->
       val _stmt: SQLiteStatement = _connection.prepare(_sql)
       try {
+        var _argIndex: Int = 1
+        _stmt.bindText(_argIndex, status)
         val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, "id")
         val _columnIndexOfHabitName: Int = getColumnIndexOrThrow(_stmt, "habitName")
         val _columnIndexOfModelSlug: Int = getColumnIndexOrThrow(_stmt, "modelSlug")
@@ -93,8 +99,10 @@ public class CycleDao_Impl(
           _tmpStartedAt = _stmt.getLong(_columnIndexOfStartedAt)
           val _tmpDayCount: Int
           _tmpDayCount = _stmt.getLong(_columnIndexOfDayCount).toInt()
-          val _tmpStatus: String
-          _tmpStatus = _stmt.getText(_columnIndexOfStatus)
+          val _tmpStatus: CycleStatus
+          val _tmp: String
+          _tmp = _stmt.getText(_columnIndexOfStatus)
+          _tmpStatus = __converters.toCycleStatus(_tmp)
           _result =
               CycleEntity(_tmpId,_tmpHabitName,_tmpModelSlug,_tmpStartedAt,_tmpDayCount,_tmpStatus)
         } else {
@@ -107,12 +115,13 @@ public class CycleDao_Impl(
     }
   }
 
-  public override suspend fun getActiveCycle(): CycleEntity? {
-    val _sql: String =
-        "SELECT * FROM cycles WHERE status = 'active' ORDER BY startedAt DESC LIMIT 1"
+  public override suspend fun getActiveCycle(status: String): CycleEntity? {
+    val _sql: String = "SELECT * FROM cycles WHERE status = ? ORDER BY startedAt DESC LIMIT 1"
     return performSuspending(__db, true, false) { _connection ->
       val _stmt: SQLiteStatement = _connection.prepare(_sql)
       try {
+        var _argIndex: Int = 1
+        _stmt.bindText(_argIndex, status)
         val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, "id")
         val _columnIndexOfHabitName: Int = getColumnIndexOrThrow(_stmt, "habitName")
         val _columnIndexOfModelSlug: Int = getColumnIndexOrThrow(_stmt, "modelSlug")
@@ -131,8 +140,10 @@ public class CycleDao_Impl(
           _tmpStartedAt = _stmt.getLong(_columnIndexOfStartedAt)
           val _tmpDayCount: Int
           _tmpDayCount = _stmt.getLong(_columnIndexOfDayCount).toInt()
-          val _tmpStatus: String
-          _tmpStatus = _stmt.getText(_columnIndexOfStatus)
+          val _tmpStatus: CycleStatus
+          val _tmp: String
+          _tmp = _stmt.getText(_columnIndexOfStatus)
+          _tmpStatus = __converters.toCycleStatus(_tmp)
           _result =
               CycleEntity(_tmpId,_tmpHabitName,_tmpModelSlug,_tmpStartedAt,_tmpDayCount,_tmpStatus)
         } else {
@@ -169,8 +180,10 @@ public class CycleDao_Impl(
           _tmpStartedAt = _stmt.getLong(_columnIndexOfStartedAt)
           val _tmpDayCount: Int
           _tmpDayCount = _stmt.getLong(_columnIndexOfDayCount).toInt()
-          val _tmpStatus: String
-          _tmpStatus = _stmt.getText(_columnIndexOfStatus)
+          val _tmpStatus: CycleStatus
+          val _tmp: String
+          _tmp = _stmt.getText(_columnIndexOfStatus)
+          _tmpStatus = __converters.toCycleStatus(_tmp)
           _item =
               CycleEntity(_tmpId,_tmpHabitName,_tmpModelSlug,_tmpStartedAt,_tmpDayCount,_tmpStatus)
           _result.add(_item)
@@ -249,6 +262,18 @@ public class CycleDao_Impl(
         _stmt.bindText(_argIndex, status)
         _argIndex = 2
         _stmt.bindLong(_argIndex, cycleId)
+        _stmt.step()
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun failActiveCycles() {
+    val _sql: String = "UPDATE cycles SET status = 'FAILED' WHERE status = 'ACTIVE'"
+    return performSuspending(__db, false, true) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
         _stmt.step()
       } finally {
         _stmt.close()

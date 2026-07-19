@@ -46,20 +46,16 @@ fun NavGraph(
                     navController.navigate(Route.Setup.createPath()) {
                         popUpTo(Route.Onboarding.path) { inclusive = true }
                     }
+                },
+                onNavigateToDayView = {
+                    navController.navigate(Route.DayView.path) {
+                        popUpTo(Route.Onboarding.path) { inclusive = true }
+                    }
                 }
             )
         }
 
-        composable(
-            route = Route.Setup.path,
-            arguments = listOf(
-                navArgument("modelSlug") {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                }
-            )
-        ) {
+        composable(route = Route.Setup.path) {
             SetupScreen(
                 viewModel = hiltViewModel(),
                 filamentHolder = filamentHolder,
@@ -106,6 +102,9 @@ fun NavGraph(
                     navController.navigate(Route.Gallery.path) {
                         popUpTo(Route.DayView.path) { inclusive = true }
                     }
+                },
+                onNavigateToPreferences = {
+                    navController.navigate(Route.Preferences.path)
                 },
                 onStartNewCycle = {
                     navController.navigate(Route.Setup.createPath()) {

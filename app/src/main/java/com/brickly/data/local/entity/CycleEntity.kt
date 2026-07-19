@@ -3,6 +3,12 @@ package com.brickly.data.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+enum class CycleStatus {
+    ACTIVE,
+    COMPLETED,
+    FAILED
+}
+
 @Entity(tableName = "cycles")
 data class CycleEntity(
     @PrimaryKey(autoGenerate = true)
@@ -11,5 +17,5 @@ data class CycleEntity(
     val modelSlug: String,
     val startedAt: Long,
     val dayCount: Int,
-    val status: String // "active" | "completed" | "failed"
+    val status: CycleStatus = CycleStatus.ACTIVE
 )

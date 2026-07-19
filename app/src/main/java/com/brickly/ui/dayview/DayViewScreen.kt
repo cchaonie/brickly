@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,6 +37,7 @@ fun DayViewScreen(
     viewModel: DayViewViewModel,
     onNavigateToSetup: () -> Unit,
     onNavigateToGallery: () -> Unit,
+    onNavigateToPreferences: () -> Unit = {},
     onStartNewCycle: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
@@ -78,6 +80,23 @@ fun DayViewScreen(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(onClick = onNavigateToGallery) {
+                Text(text = "Gallery")
+            }
+            Spacer(modifier = Modifier.width(4.dp))
+            TextButton(onClick = onNavigateToPreferences) {
+                Text(text = "Settings")
+            }
+            Spacer(modifier = Modifier.width(4.dp))
+            TextButton(onClick = onNavigateToSetup) {
+                Text(text = "New")
+            }
+        }
+
         Text(
             text = stringResource(R.string.day_prefix),
             style = MaterialTheme.typography.headlineMedium
@@ -127,6 +146,9 @@ fun DayViewScreen(
                             model = modelData,
                             completedCount = state.completedCount
                         )
+                    },
+                    update = { view ->
+                        view.updateProgress(state.completedCount)
                     },
                     modifier = Modifier.fillMaxSize()
                 )

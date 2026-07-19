@@ -233,19 +233,12 @@ private fun ModelSelectionStep(
 ) {
     val modelSelectionVm: ModelSelectionViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 
-    LaunchedEffect(Unit) {
-        val s = viewModel.state.value
-        if (s.advanceToPreview && s.selectedModelSlug != null) {
-            val slug = s.selectedModelSlug!!
-            viewModel.onAdvancedToPreview()
-            onNavigateToPreview(slug)
-        }
-    }
-    val modelSelected = viewModel.state.value.selectedModelSlug
+    val selectedSlug = viewModel.state.value.selectedModelSlug
     val currentStep = viewModel.state.value.currentStep
-    LaunchedEffect(modelSelected, currentStep) {
-        if (modelSelected != null && !viewModel.state.value.advanceToPreview && currentStep == SetupStep.MODEL_SELECTION) {
-            viewModel.onModelChosen(modelSelected)
+
+    LaunchedEffect(selectedSlug, currentStep) {
+        if (selectedSlug != null && !viewModel.state.value.advanceToPreview && currentStep == SetupStep.MODEL_SELECTION) {
+            viewModel.onModelChosen(selectedSlug)
         }
     }
 
@@ -253,6 +246,8 @@ private fun ModelSelectionStep(
         viewModel = modelSelectionVm,
         onModelSelected = { model ->
             viewModel.onModelSelected(model.slug)
+            viewModel.onAdvancedToPreview()
+            onNavigateToPreview(model.slug)
         }
     )
 }

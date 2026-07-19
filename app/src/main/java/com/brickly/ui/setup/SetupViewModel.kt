@@ -176,6 +176,7 @@ class SetupViewModel @Inject constructor(
         val s = _state.value
         val slug = s.selectedModelSlug ?: return
         viewModelScope.launch {
+            cycleDao.failActiveCycles()
             val cycle = CycleEntity(
                 habitName = s.habitName.trim(),
                 modelSlug = slug,

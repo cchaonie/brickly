@@ -91,6 +91,10 @@ class DayViewViewModel @Inject constructor(
             cycleRepository.completeToday(cycle.id, cycle.dayCount)
 
             val completedDates = cycleRepository.getCompletedDates(cycle.id)
+            _state.value = _state.value.copy(
+                isTodayCompleted = true,
+                completedCount = completedDates.size
+            )
             if (completedDates.size >= 30) {
                 cycleRepository.completeCycle(cycle.id)
                 _state.value = _state.value.copy(showCelebration = true)

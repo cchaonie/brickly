@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:2:1-24:12
-INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:2:1-24:12
-INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:2:1-24:12
-INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:2:1-24:12
+ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:2:1-28:12
+INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:2:1-28:12
+INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:2:1-28:12
+INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:2:1-28:12
 MERGED from [filament-v1.74.0-android.aar] /Users/chris/.gradle/caches/8.12/transforms/dadc9281e2134fa16ef6d47d6f620f9f/transformed/filament-v1.74.0-android/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.hilt:hilt-navigation-compose:1.2.0] /Users/chris/.gradle/caches/8.12/transforms/233fa1e321893a8447910d4aa07c9662/transformed/hilt-navigation-compose-1.2.0/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.hilt:hilt-navigation:1.2.0] /Users/chris/.gradle/caches/8.12/transforms/c65f4fba752adae15f9efbed8859b1d2/transformed/hilt-navigation-1.2.0/AndroidManifest.xml:2:1-7:12
@@ -106,8 +106,8 @@ ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:4:5-77
 	android:name
 		ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:4:22-74
 application
-ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:6:5-23:19
-INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:6:5-23:19
+ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:6:5-27:19
+INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:6:5-27:19
 MERGED from [androidx.compose.ui:ui-tooling-android:1.11.1] /Users/chris/.gradle/caches/8.12/transforms/521408c9abf2b987fe3b579f6da505c5/transformed/ui-tooling/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.compose.ui:ui-tooling-android:1.11.1] /Users/chris/.gradle/caches/8.12/transforms/521408c9abf2b987fe3b579f6da505c5/transformed/ui-tooling/AndroidManifest.xml:22:5-26:19
 MERGED from [com.airbnb.android:lottie:6.6.3] /Users/chris/.gradle/caches/8.12/transforms/288bf07aa1697469f05be9c2d2d93fa2/transformed/lottie-6.6.3/AndroidManifest.xml:7:5-20
@@ -162,6 +162,12 @@ category#android.intent.category.LAUNCHER
 ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:20:17-77
 	android:name
 		ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:20:27-74
+receiver#com.brickly.notification.ReminderReceiver
+ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:24:9-26:40
+	android:exported
+		ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:26:13-37
+	android:name
+		ADDED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml:25:13-58
 uses-sdk
 INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /Users/chris/Code/brickly/app/src/main/AndroidManifest.xml

@@ -41,8 +41,18 @@ class ProgressiveModelView(
         intArrayOf(0, 3, 7, 4), intArrayOf(1, 2, 6, 5)
     )
 
+    private val facePathCache = mutableMapOf<Int, List<Pair<Path, Int>>>()
+    private var lastCompletedCount = -1
+    private var lastAngle = 0
+    private var lastCx = 0f
+    private var lastCy = 0f
+    private var lastScale = 0f
     private var autoRotationAngle = 0f
-    private var isAutoRotating = true
+    private var isAutoRotating = false
+
+    init {
+        setLayerType(LAYER_TYPE_HARDWARE, null)
+    }
 
     fun updateProgress(completed: Int) {
         completedCount = completed
@@ -55,17 +65,26 @@ class ProgressiveModelView(
         val cy = height / 2f
         val scale = minOf(width, height) * 0.3f
 
-        if (isAutoRotating) {
-            autoRotationAngle += 0.02f
-            invalidate()
-        }
-
+        val angle = (camera.phi + (if (isAutoRotating) autoRotationAngle else 0f))
         val t = camera.theta.toDouble()
-        val p = (camera.phi + if (isAutoRotating) autoRotationAngle else 0f).toDouble()
+        val p = angle.toDouble()
         val d = camera.distance.toDouble()
         val eyeX = d * sin(t) * sin(p)
         val eyeY = d * cos(t)
         val eyeZ = d * sin(t) * cos(p)
+
+        val cacheKey = (angle * 10).roundToInt()
+        val cacheHit = cacheKey == lastAngle && completedCount == lastCompletedCount &&
+            cx == lastCx && cy == lastCy && scale == lastScale
+
+        if (!cacheHit) {
+            facePathCache.clear()
+            lastAngle = cacheKey
+            lastCompletedCount = completedCount
+            lastCx = cx
+            lastCy = cy
+            lastScale = scale
+        }
 
         val projected = model.bricks.mapIndexed { index, brick ->
             val wx = brick.x * 0.5f
@@ -77,10 +96,43 @@ class ProgressiveModelView(
             val screenVerts = pVerts.map { p -> floatArrayOf(cx + p[0] * scale, cy - p[1] * scale) }
             val isCompleted = index < completedCount
             val colorInt = parseColor(brick.color, isCompleted)
-            ProjectedBrick(screenVerts, avgZ, colorInt)
+
+            val cachedPaths = facePathCache[index]
+            val paths = if (cachedPaths != null && cacheHit) {
+                cachedPaths
+            } else {
+                buildBrickPaths(screenVerts, colorInt).also { facePathCache[index] = it }
+            }
+
+            ProjectedBrick(paths, avgZ)
         }.sortedByDescending { it.avgZ }
 
-        for (brick in projected) drawBrick(canvas, brick.verts, brick.color)
+        for (brick in projected) {
+            for ((path, color) in brick.paths) {
+                brickPaint.color = color
+                canvas.drawPath(path, brickPaint)
+                canvas.drawPath(path, edgePaint)
+            }
+        }
+    }
+
+    private fun buildBrickPaths(verts: List<FloatArray>, baseColor: Int): List<Pair<Path, Int>> {
+        return faces.map { face ->
+            val fv = face.map { i -> verts[i] }
+            val avgDepth = fv.map { it[1] }.average()
+            val brightness = (0.6f + 0.4f * ((avgDepth / 3f + 0.5f).toFloat().coerceIn(0f, 1f)))
+            val r = (Color.red(baseColor) * brightness).roundToInt().coerceIn(0, 255)
+            val g = (Color.green(baseColor) * brightness).roundToInt().coerceIn(0, 255)
+            val b = (Color.blue(baseColor) * brightness).roundToInt().coerceIn(0, 255)
+            val faceColor = Color.rgb(r, g, b)
+
+            val path = Path().apply {
+                moveTo(fv[0][0], fv[0][1])
+                for (i in 1 until fv.size) lineTo(fv[i][0], fv[i][1])
+                close()
+            }
+            path to faceColor
+        }
     }
 
     private fun projectVertex(v: FloatArray, ex: Float, ey: Float, ez: Float): FloatArray {
@@ -89,28 +141,12 @@ class ProgressiveModelView(
         return floatArrayOf(dx * persp, dy * persp, dz)
     }
 
-    private fun drawBrick(canvas: Canvas, verts: List<FloatArray>, color: Int) {
-        for (face in faces) {
-            val path = Path()
-            val fv = face.map { i -> verts[i] }
-            val avgDepth = fv.map { it[1] }.average()
-            val b = (0.6f + 0.4f * ((avgDepth / 3f + 0.5f).toFloat().coerceIn(0f, 1f)))
-            val r = (Color.red(color) * b).roundToInt().coerceIn(0, 255)
-            val g = (Color.green(color) * b).roundToInt().coerceIn(0, 255)
-            val bl = (Color.blue(color) * b).roundToInt().coerceIn(0, 255)
-            brickPaint.color = Color.rgb(r, g, bl)
-            path.moveTo(fv[0][0], fv[0][1])
-            for (i in 1 until fv.size) path.lineTo(fv[i][0], fv[i][1])
-            path.close()
-            canvas.drawPath(path, brickPaint)
-            canvas.drawPath(path, edgePaint)
-        }
-    }
-
     override fun onTouchEvent(event: MotionEvent): Boolean {
         camera.onTouchEvent(event)
-        isAutoRotating = false
-        invalidate()
+        if (isAutoRotating) {
+            isAutoRotating = false
+            invalidate()
+        }
         return true
     }
 
@@ -122,5 +158,8 @@ class ProgressiveModelView(
         }
     }
 
-    private data class ProjectedBrick(val verts: List<FloatArray>, val avgZ: Float, val color: Int)
+    private data class ProjectedBrick(
+        val paths: List<Pair<Path, Int>>,
+        val avgZ: Float
+    )
 }

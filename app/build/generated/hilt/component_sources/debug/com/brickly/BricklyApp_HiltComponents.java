@@ -1,5 +1,14 @@
 package com.brickly;
 
+import com.brickly.di.DatabaseModule;
+import com.brickly.ui.dayview.DayViewViewModel_HiltModules;
+import com.brickly.ui.gallery.GalleryViewModel_HiltModules;
+import com.brickly.ui.modelbrowser.ModelBrowserViewModel_HiltModules;
+import com.brickly.ui.modelpreview.ModelPreviewViewModel_HiltModules;
+import com.brickly.ui.modelselection.ModelSelectionViewModel_HiltModules;
+import com.brickly.ui.onboarding.OnboardingViewModel_HiltModules;
+import com.brickly.ui.preferences.PreferencesViewModel_HiltModules;
+import com.brickly.ui.setup.SetupViewModel_HiltModules;
 import dagger.Binds;
 import dagger.Component;
 import dagger.Module;
@@ -127,6 +136,7 @@ public final class BricklyApp_HiltComponents {
           ApplicationContextModule.class,
           ActivityRetainedCBuilderModule.class,
           ServiceCBuilderModule.class,
+          DatabaseModule.class,
           HiltWrapper_FragmentGetContextFix_FragmentGetContextFixModule.class
       }
   )
@@ -152,8 +162,16 @@ public final class BricklyApp_HiltComponents {
       modules = {
           ActivityCBuilderModule.class,
           ViewModelCBuilderModule.class,
+          DayViewViewModel_HiltModules.KeyModule.class,
+          GalleryViewModel_HiltModules.KeyModule.class,
           HiltWrapper_ActivityRetainedComponentManager_LifecycleModule.class,
-          HiltWrapper_SavedStateHandleModule.class
+          HiltWrapper_SavedStateHandleModule.class,
+          ModelBrowserViewModel_HiltModules.KeyModule.class,
+          ModelPreviewViewModel_HiltModules.KeyModule.class,
+          ModelSelectionViewModel_HiltModules.KeyModule.class,
+          OnboardingViewModel_HiltModules.KeyModule.class,
+          PreferencesViewModel_HiltModules.KeyModule.class,
+          SetupViewModel_HiltModules.KeyModule.class
       }
   )
   @ActivityRetainedScoped
@@ -188,7 +206,17 @@ public final class BricklyApp_HiltComponents {
   }
 
   @Subcomponent(
-      modules = HiltWrapper_HiltViewModelFactory_ViewModelModule.class
+      modules = {
+          DayViewViewModel_HiltModules.BindsModule.class,
+          GalleryViewModel_HiltModules.BindsModule.class,
+          HiltWrapper_HiltViewModelFactory_ViewModelModule.class,
+          ModelBrowserViewModel_HiltModules.BindsModule.class,
+          ModelPreviewViewModel_HiltModules.BindsModule.class,
+          ModelSelectionViewModel_HiltModules.BindsModule.class,
+          OnboardingViewModel_HiltModules.BindsModule.class,
+          PreferencesViewModel_HiltModules.BindsModule.class,
+          SetupViewModel_HiltModules.BindsModule.class
+      }
   )
   @ViewModelScoped
   public abstract static class ViewModelC implements ViewModelComponent,

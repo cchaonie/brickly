@@ -13,14 +13,17 @@ interface CycleDao {
     @Insert
     suspend fun insertCycle(cycle: CycleEntity): Long
 
-    @Query("SELECT * FROM cycles WHERE status = 'active' ORDER BY startedAt DESC LIMIT 1")
-    fun observeActiveCycle(): Flow<CycleEntity?>
+    @Query("SELECT * FROM cycles WHERE status = :status ORDER BY startedAt DESC LIMIT 1")
+    fun observeActiveCycle(status: String = "ACTIVE"): Flow<CycleEntity?>
 
-    @Query("SELECT * FROM cycles WHERE status = 'active' ORDER BY startedAt DESC LIMIT 1")
-    suspend fun getActiveCycle(): CycleEntity?
+    @Query("SELECT * FROM cycles WHERE status = :status ORDER BY startedAt DESC LIMIT 1")
+    suspend fun getActiveCycle(status: String = "ACTIVE"): CycleEntity?
 
     @Query("UPDATE cycles SET status = :status WHERE id = :cycleId")
     suspend fun updateCycleStatus(cycleId: Long, status: String)
+
+    @Query("UPDATE cycles SET status = 'FAILED' WHERE status = 'ACTIVE'")
+    suspend fun failActiveCycles()
 
     @Query("SELECT * FROM cycles ORDER BY startedAt DESC")
     fun observeAllCycles(): Flow<List<CycleEntity>>
