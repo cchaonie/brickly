@@ -8,11 +8,9 @@ import com.brickly.data.repository.UserPreferencesRepository
 import com.brickly.model.ModelData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -52,7 +50,6 @@ class DayViewViewModel @Inject constructor(
                 preferencesRepository.reminderHour,
                 preferencesRepository.reminderMinute
             ) { cycle, _, _ -> cycle }
-                .stateIn(viewModelScope, SharingStarted.Eagerly, null)
                 .collect { cycle ->
                     if (cycle == null) {
                         _state.value = DayViewState(isLoading = false)
