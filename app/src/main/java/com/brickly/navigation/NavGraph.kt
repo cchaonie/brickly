@@ -29,12 +29,13 @@ import com.brickly.ui.setup.SetupScreen
 
 @Composable
 fun NavGraph(
+    startDestination: String = Route.Onboarding.path,
     navController: NavHostController = rememberNavController(),
     filamentHolder: FilamentHolder? = null
 ) {
     NavHost(
         navController = navController,
-        startDestination = Route.Onboarding.path
+        startDestination = startDestination
     ) {
         composable(Route.Onboarding.path) {
             OnboardingScreen(
