@@ -8,9 +8,7 @@ import android.graphics.Path
 import android.view.MotionEvent
 import android.view.View
 import com.brickly.model.ModelData
-import kotlin.math.cos
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 class ProgressiveModelView(
     context: Context,
@@ -19,6 +17,7 @@ class ProgressiveModelView(
 ) : View(context) {
 
     private val camera = CameraController(context)
+    private val modelBounds = ModelBounds.of(model.bricks)
     private val brickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeWidth = 2f; color = Color.argb(80, 0, 0, 0)
@@ -44,9 +43,10 @@ class ProgressiveModelView(
     private val facePathCache = mutableMapOf<Int, List<Pair<Path, Int>>>()
     private var lastCompletedCount = -1
     private var lastAngle = 0
-    private var lastCx = 0f
-    private var lastCy = 0f
-    private var lastScale = 0f
+    private var lastTheta = 0f
+    private var lastDistance = 0f
+    private var lastWidth = 0
+    private var lastHeight = 0
     private var autoRotationAngle = 0f
     private var isAutoRotating = false
 
@@ -61,39 +61,40 @@ class ProgressiveModelView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val cx = width / 2f
-        val cy = height / 2f
-        val scale = minOf(width, height) * 0.3f
-
         val angle = (camera.phi + (if (isAutoRotating) autoRotationAngle else 0f))
-        val t = camera.theta.toDouble()
-        val p = angle.toDouble()
-        val d = camera.distance.toDouble()
-        val eyeX = d * sin(t) * sin(p)
-        val eyeY = d * cos(t)
-        val eyeZ = d * sin(t) * cos(p)
+        val projection = OrbitCameraProjection(
+            thetaRad = camera.theta,
+            phiRad = angle,
+            distance = camera.distance,
+            viewWidth = width.toFloat(),
+            viewHeight = height.toFloat()
+        )
 
         val cacheKey = (angle * 10).roundToInt()
-        val cacheHit = cacheKey == lastAngle && completedCount == lastCompletedCount &&
-            cx == lastCx && cy == lastCy && scale == lastScale
+        val cacheHit = cacheKey == lastAngle && camera.theta == lastTheta &&
+            camera.distance == lastDistance && completedCount == lastCompletedCount &&
+            width == lastWidth && height == lastHeight
 
         if (!cacheHit) {
             facePathCache.clear()
             lastAngle = cacheKey
+            lastTheta = camera.theta
+            lastDistance = camera.distance
             lastCompletedCount = completedCount
-            lastCx = cx
-            lastCy = cy
-            lastScale = scale
+            lastWidth = width
+            lastHeight = height
         }
 
         val projected = model.bricks.mapIndexed { index, brick ->
             val wx = brick.x * 0.5f
             val wy = brick.y * 0.5f
             val wz = brick.z * 0.5f
-            val worldVerts = boxVertices.map { v -> floatArrayOf(v[0] + wx, v[1] + wy, v[2] + wz) }
-            val pVerts = worldVerts.map { v -> projectVertex(v, eyeX.toFloat(), eyeY.toFloat(), eyeZ.toFloat()) }
-            val avgZ = pVerts.map { it[2] }.average().toFloat()
-            val screenVerts = pVerts.map { p -> floatArrayOf(cx + p[0] * scale, cy - p[1] * scale) }
+            val pVerts = boxVertices.map { v ->
+                val n = modelBounds.normalize(v[0] + wx, v[1] + wy, v[2] + wz)
+                projection.project(n[0], n[1], n[2])
+            }
+            val avgZ = pVerts.map { it.depth }.average().toFloat()
+            val screenVerts = pVerts.map { p -> floatArrayOf(p.screenX, p.screenY) }
             val isCompleted = index < completedCount
             val colorInt = parseColor(brick.color, isCompleted)
 
@@ -133,12 +134,6 @@ class ProgressiveModelView(
             }
             path to faceColor
         }
-    }
-
-    private fun projectVertex(v: FloatArray, ex: Float, ey: Float, ez: Float): FloatArray {
-        val dx = v[0] - ex; val dy = v[1] - ey; val dz = v[2] - ez
-        val persp = 3f / (3f + dz)
-        return floatArrayOf(dx * persp, dy * persp, dz)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

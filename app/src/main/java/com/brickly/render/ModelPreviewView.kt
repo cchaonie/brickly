@@ -8,9 +8,7 @@ import android.graphics.Path
 import android.view.MotionEvent
 import android.view.View
 import com.brickly.model.ModelData
-import kotlin.math.cos
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 class ModelPreviewView(
     context: Context,
@@ -18,6 +16,7 @@ class ModelPreviewView(
 ) : View(context) {
 
     private val camera = CameraController(context)
+    private val modelBounds = ModelBounds.of(model.bricks)
     private val brickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
@@ -46,22 +45,19 @@ class ModelPreviewView(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        val cx = width / 2f
-        val cy = height / 2f
-        val scale = minOf(width, height) * 0.3f
+        val phi = camera.phi + if (isAutoRotating) autoRotationAngle else 0f
+        val projection = OrbitCameraProjection(
+            thetaRad = camera.theta,
+            phiRad = phi,
+            distance = camera.distance,
+            viewWidth = width.toFloat(),
+            viewHeight = height.toFloat()
+        )
 
         if (isAutoRotating) {
             autoRotationAngle += 0.02f
             invalidate()
         }
-
-        val theta = camera.theta.toDouble()
-        val phi = (camera.phi + if (isAutoRotating) autoRotationAngle else 0f).toDouble()
-        val dist = camera.distance.toDouble()
-
-        val eyeX = dist * sin(theta) * sin(phi)
-        val eyeY = dist * cos(theta)
-        val eyeZ = dist * sin(theta) * cos(phi)
 
         val projected = mutableListOf<ProjectedBrick>()
 
@@ -70,21 +66,15 @@ class ModelPreviewView(
             val wy = brick.y * 0.5f
             val wz = brick.z * 0.5f
 
-            val worldVertices = boxVertices.map { v ->
-                floatArrayOf(v[0] + wx, v[1] + wy, v[2] + wz)
+            val projectedVerts = boxVertices.map { v ->
+                val n = modelBounds.normalize(v[0] + wx, v[1] + wy, v[2] + wz)
+                projection.project(n[0], n[1], n[2])
             }
 
-            val projectedVerts = worldVertices.map { v ->
-                projectVertex(v, eyeX.toFloat(), eyeY.toFloat(), eyeZ.toFloat())
-            }
-
-            val avgZ = projectedVerts.map { it[2] }.average().toFloat()
+            val avgZ = projectedVerts.map { it.depth }.average().toFloat()
 
             val screenVerts = projectedVerts.map { p ->
-                floatArrayOf(
-                    cx + p[0] * scale,
-                    cy - p[1] * scale
-                )
+                floatArrayOf(p.screenX, p.screenY)
             }
 
             val colorInt = parseColor(brick.color)
@@ -96,18 +86,6 @@ class ModelPreviewView(
         for (brick in projected) {
             drawBrick(canvas, brick.verts, brick.color)
         }
-    }
-
-    private fun projectVertex(
-        v: FloatArray,
-        eyeX: Float, eyeY: Float, eyeZ: Float
-    ): FloatArray {
-        val dx = v[0] - eyeX
-        val dy = v[1] - eyeY
-        val dz = v[2] - eyeZ
-        val d = 3f
-        val perspective = d / (d + dz)
-        return floatArrayOf(dx * perspective, dy * perspective, dz)
     }
 
     private fun drawBrick(canvas: Canvas, verts: List<FloatArray>, color: Int) {
